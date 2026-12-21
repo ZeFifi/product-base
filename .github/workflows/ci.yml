@@ -119,12 +119,13 @@ jobs:
       - name: Bundle size budget (size-limit)
         run: pnpm --filter web size
       # Playwright's Chromium, so Lighthouse doesn't depend on a browser preinstalled
-      # on the runner (Local CI's runner image has none).
+      # on the runner (Local CI's runner image has none). `--no-sandbox` because
+      # containers lack the namespaces Chrome's sandbox needs; it only loads our own build.
       - run: pnpm exec playwright install --with-deps chromium
       - name: Lighthouse CI
         run: |
           export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
-          pnpm exec lhci autorun
+          pnpm exec lhci autorun --collect.settings.chromeFlags="--no-sandbox"
 
   security:
     runs-on: ubuntu-latest
