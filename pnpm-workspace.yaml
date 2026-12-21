@@ -6,14 +6,15 @@ packages:
 # freshly published versions are the usual vector for hijacked packages.
 minimumReleaseAge: 4320
 
-# Only Lefthook may run its install script. The others are denied on purpose:
-# they work without it (esbuild ships its binary as an optional dependency;
-# ssh2, cpu-features and protobufjs come from Local CI's Docker client).
+# Only Lefthook may run its install script. esbuild is denied on purpose: it
+# works without it, since it ships its binary as an optional dependency.
 # If an install fails with ERR_PNPM_IGNORED_BUILDS, review the new package,
 # then run `pnpm approve-builds`.
 allowBuilds:
   lefthook: true
-  cpu-features: false
   esbuild: false
-  protobufjs: false
-  ssh2: false
+
+# drizzle-kit still loads its config through @esbuild-kit, which pins an esbuild
+# version with a known advisory (GHSA-67mh-4wv8-2f99). Remove once drizzle-kit drops it.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12

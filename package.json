@@ -20,7 +20,7 @@
     "e2e": "playwright test",
     "perf": "pnpm --filter web size && lhci autorun",
     "check": "bash scripts/check.sh",
-    "ci:local": "local-ci run -w .github/workflows/ci.yml",
+    "ci:local": "pnpm dlx run-local-ci@0.18.1 run -w .github/workflows/ci.yml",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "release": "changelogen --release --no-github"
@@ -40,7 +40,6 @@
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.0",
     "react-doctor": "^0.9.23",
-    "run-local-ci": "^0.18.1",
     "turbo": "^2.11.0",
     "typescript": "^7.1.0"
   },

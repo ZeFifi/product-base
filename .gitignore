@@ -22,8 +22,8 @@ playwright-report/
 test-results/
 .lighthouseci/
 
-# Local CI work directories
-.local-ci/
+# Local CI: its secrets file (.env.local-ci) is covered by .env.* above,
+# and its work directories live outside the repo.
 
 .DS_Store
 *.log

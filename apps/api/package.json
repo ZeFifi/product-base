@@ -18,7 +18,7 @@
     "hono": "^5.0.0",
     "postgres": "^4.3.0",
     "resend": "^6.49.0",
-    "zod": "^4.6.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
