@@ -118,8 +118,13 @@ jobs:
       - run: pnpm build
       - name: Bundle size budget (size-limit)
         run: pnpm --filter web size
+      # Playwright's Chromium, so Lighthouse doesn't depend on a browser preinstalled
+      # on the runner (Local CI's runner image has none).
+      - run: pnpm exec playwright install --with-deps chromium
       - name: Lighthouse CI
-        run: pnpm exec lhci autorun
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          pnpm exec lhci autorun
 
   security:
     runs-on: ubuntu-latest
