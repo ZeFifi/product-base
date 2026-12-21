@@ -1,0 +1,19 @@
+# Files that decide what gets merged.
+/.github/                  @ZeFifi
+/.claude/                  @ZeFifi
+/AGENTS.md                 @ZeFifi
+/CLAUDE.md                 @ZeFifi
+/REVIEW.md                 @ZeFifi
+/scripts/                  @ZeFifi
+/tests/acceptance/         @ZeFifi
+/apps/api/drizzle/         @ZeFifi
+/package.json              @ZeFifi
+/pnpm-workspace.yaml       @ZeFifi
+/tsconfig.base.json        @ZeFifi
+/.oxlintrc.json            @ZeFifi
+/.oxfmtrc.json             @ZeFifi
+/knip.json                 @ZeFifi
+/.dependency-cruiser.cjs   @ZeFifi
+/lefthook.yml              @ZeFifi
+/commitlint.config.mjs     @ZeFifi
+/renovate.json             @ZeFifi
