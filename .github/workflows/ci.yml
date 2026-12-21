@@ -10,6 +10,9 @@
 #
 # Actions are referenced by tag here; Renovate (helpers:pinGitHubActionDigests)
 # pins each one to a commit digest in its first pull request.
+#
+# Local CI binds service ports on the host: stop any other Postgres listening on
+# 5432 before `pnpm ci:local`.
 
 name: CI
 
@@ -132,14 +135,27 @@ jobs:
           node-version-file: .nvmrc
       - name: Known vulnerabilities (pnpm audit)
         run: pnpm audit --audit-level=high
-      # Both scanners run from images pinned by digest, the same way on GitHub and locally.
+      # Release binaries pinned by version and SHA-256, so the same step runs on
+      # GitHub (x64) and in Local CI (arm64 on Apple Silicon).
+      - name: Install gitleaks and OSV-Scanner
+        run: |
+          case "$(uname -m)" in
+            x86_64)
+              gl=x64 gl_sum=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+              osv=amd64 osv_sum=8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494 ;;
+            aarch64)
+              gl=arm64 gl_sum=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+              osv=arm64 osv_sum=ec0fa80a543d7d932b9dbc2e8dab5ccf683a10ca236dde51070509bb04a43f63 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP"
+          curl -fsSLo gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_${gl}.tar.gz"
+          echo "$gl_sum  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz -C bin gitleaks
+          curl -fsSLo bin/osv-scanner "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_${osv}"
+          echo "$osv_sum  bin/osv-scanner" | sha256sum -c -
+          chmod +x bin/osv-scanner
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Secrets in the whole history (gitleaks)
-        run: >-
-          docker run --rm -v "$PWD:/repo"
-          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-          git --redact --verbose /repo
+        run: gitleaks git --redact --verbose .
       - name: Known vulnerabilities in the lockfile (OSV-Scanner)
-        run: >-
-          docker run --rm -v "$PWD:/src"
-          ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e
-          scan source --lockfile=/src/pnpm-lock.yaml
+        run: osv-scanner scan source --lockfile=pnpm-lock.yaml
