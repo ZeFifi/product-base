@@ -130,7 +130,9 @@ function checkChanges(changes) {
       fail('deleted-test', from, 'test file deleted compared with the base branch.', SECTION.tests);
     }
     // Rule 4: a migration that existed on the base changed. Adding one is fine.
+    // A mode-only change (same content) does not count.
     if (isMigration(from) && ['M', 'D', 'R', 'T'].includes(status)) {
+      if (status === 'M' && readCurrent(from) === readBase(from)) continue;
       const verb = { M: 'modified', D: 'deleted', R: 'renamed', T: 'modified' }[status];
       fail(
         'migration-changed',
