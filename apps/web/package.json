@@ -1,0 +1,44 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@product-base/shared": "workspace:*",
+    "@product-base/theme": "workspace:*",
+    "@tanstack/react-router": "^1.170.0",
+    "@tanstack/react-start": "^1.170.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@size-limit/file": "^14.3.0",
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "nitro": "3.0.261211-rc",
+    "size-limit": "^14.3.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^7.1.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.0"
+  },
+  "size-limit": [
+    {
+      "name": "Client JavaScript",
+      "path": ".output/public/assets/*.js",
+      "limit": "120 kB",
+      "gzip": true
+    }
+  ]
+}

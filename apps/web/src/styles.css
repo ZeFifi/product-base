@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@product-base/theme/theme.css';
+
+/* Tailwind v4 only scans this app: without this line, classes written in shared packages are not generated. */
+@source '../../../packages';
