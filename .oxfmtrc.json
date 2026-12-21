@@ -8,6 +8,8 @@
     "functions": ["cn", "clsx", "cva"]
   },
   "ignorePatterns": [
+    ".claude/skills/build-in-public/**",
+    ".claude/skills/lancer-un-produit/**",
     "pnpm-lock.yaml",
     "**/routeTree.gen.ts",
     "apps/api/drizzle/meta/**",
