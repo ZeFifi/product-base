@@ -1,0 +1,25 @@
+# Git hooks, installed by `pnpm install` (the `prepare` script).
+# `git commit --no-verify` and `git push --no-verify` skip them: that's why the
+# CI runs every check again, and why the `check` job is the one that counts.
+
+pre-commit:
+  jobs:
+    - name: format
+      glob: '*.{js,mjs,cjs,ts,tsx,json,jsonc,md,yml,yaml,css}'
+      run: pnpm exec oxfmt {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{js,mjs,cjs,ts,tsx}'
+      run: pnpm exec oxlint --type-aware --type-check {staged_files}
+    - name: forbidden
+      run: node scripts/check-forbidden.mjs --staged
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: check
+      run: bash scripts/check.sh
