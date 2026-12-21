@@ -11,7 +11,10 @@ export const Route = createRootRoute({
       { title: 'Product Base' },
       { name: 'description', content: 'Replace this with a one-line description of the product.' },
     ],
-    links: [{ rel: 'stylesheet', href: stylesheet }],
+    links: [
+      { rel: 'stylesheet', href: stylesheet },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    ],
   }),
   shellComponent: RootDocument,
   component: Outlet,
