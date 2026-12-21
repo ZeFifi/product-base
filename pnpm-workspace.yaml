@@ -1,0 +1,19 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Don't install a version published less than 3 days ago (value in minutes):
+# freshly published versions are the usual vector for hijacked packages.
+minimumReleaseAge: 4320
+
+# Only Lefthook may run its install script. The others are denied on purpose:
+# they work without it (esbuild ships its binary as an optional dependency;
+# ssh2, cpu-features and protobufjs come from Local CI's Docker client).
+# If an install fails with ERR_PNPM_IGNORED_BUILDS, review the new package,
+# then run `pnpm approve-builds`.
+allowBuilds:
+  lefthook: true
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false

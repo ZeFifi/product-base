@@ -1,0 +1,29 @@
+node_modules/
+
+# Environment: only the example is committed
+.env
+.env.*
+!.env.example
+
+# Local CodeGraph index
+.codegraph/
+
+# Generated
+apps/web/src/routeTree.gen.ts
+
+# Build and test output
+dist/
+.output/
+.nitro/
+.tanstack/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Local CI work directories
+.local-ci/
+
+.DS_Store
+*.log

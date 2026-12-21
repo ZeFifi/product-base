@@ -1,0 +1,51 @@
+{
+  "name": "product-base",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Starting point for full-stack products: TanStack Start, Hono, Postgres, strict checks.",
+  "type": "module",
+  "scripts": {
+    "prepare": "lefthook install",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check",
+    "forbidden": "node scripts/check-forbidden.mjs",
+    "knip": "knip",
+    "depcruise": "depcruise apps packages tests --config .dependency-cruiser.cjs --output-type err-long",
+    "doctor": "react-doctor --project web --blocking error --no-score --no-supply-chain --no-dead-code",
+    "e2e": "playwright test",
+    "perf": "pnpm --filter web size && lhci autorun",
+    "check": "bash scripts/check.sh",
+    "ci:local": "local-ci run -w .github/workflows/ci.yml",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "release": "changelogen --release --no-github"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.0",
+    "@product-base/shared": "workspace:*",
+    "@types/node": "^24.0.0",
+    "changelogen": "^0.6.2",
+    "dependency-cruiser": "^18.9.0",
+    "knip": "^6.56.0",
+    "lefthook": "^2.3.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.0",
+    "react-doctor": "^0.9.23",
+    "run-local-ci": "^0.18.1",
+    "turbo": "^2.11.0",
+    "typescript": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=24.11.0 <25"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
