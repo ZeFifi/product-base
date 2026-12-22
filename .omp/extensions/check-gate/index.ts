@@ -1,6 +1,9 @@
 // Runs scripts/check.sh when the agent wants to stop, and sends it back to work while it fails.
 // OMP_CHECK_GATE=off turns the gate off for a session.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 import type { ExtensionApi, ExtensionContext } from '../guardrails/lib/types.ts';
 
@@ -17,9 +20,17 @@ interface CheckRun {
   cancel(): void;
 }
 
+/** `check.sh` with the Node version of .nvmrc: OMP may have been started with another one. */
+function checkCommand(): string[] {
+  const nvmExec = join(process.env['NVM_DIR'] ?? join(homedir(), '.nvm'), 'nvm-exec');
+  const check = ['bash', 'scripts/check.sh'];
+  // Without nvm, the Node version on the PATH is the only one to use.
+  return existsSync(nvmExec) ? [nvmExec, ...check] : check.slice(1);
+}
+
 function runChecks(cwd: string): CheckRun {
   // Its own process group, so that cancelling also stops the tools the script started.
-  const child = spawn('bash', ['scripts/check.sh'], {
+  const child = spawn('bash', checkCommand(), {
     cwd,
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],

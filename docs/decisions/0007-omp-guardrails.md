@@ -36,7 +36,8 @@ after changing them.
 **The check gate** uses OMP's `session_stop` event. OMP stops waiting for a handler after 30 seconds
 and lets the agent stop, so past 25 seconds the checks go on in the background and their failure
 starts a new turn. After three failures in a row the agent stops, with a message saying the work is
-not done. `OMP_CHECK_GATE=off omp` turns it off for a session of exploration.
+not done. When nvm is installed, the checks run with the Node version of `.nvmrc`, whatever version
+OMP was started with. `OMP_CHECK_GATE=off omp` turns it off for a session of exploration.
 
 **Tools turned off** in `.omp/config.yml`, because the guardrails cannot read what they do: `eval`
 (with its browser and desktop control), `debug`, `github`, `gitlab`, `security_scan`, image
