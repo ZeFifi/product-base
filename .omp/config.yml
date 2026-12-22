@@ -1,0 +1,21 @@
+# These tools run code or start programs outside the sandbox, so the shell is the only way to run
+# code in this repo. Why, tool by tool: docs/decisions/0007-omp-guardrails.md.
+eval:
+  py: false
+  js: false
+lsp:
+  enabled: false
+debug:
+  enabled: false
+browser:
+  enabled: false
+computer:
+  enabled: false
+github:
+  enabled: false
+gitlab:
+  enabled: false
+security:
+  enabled: false
+generate_image:
+  enabled: false

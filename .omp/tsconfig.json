@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDirs": ["./extensions/guardrails", "./global/personal-guardrails"]
+  },
+  "include": ["**/*.ts"]
+}
