@@ -159,6 +159,7 @@ const ALLOWED = [
   'bash scripts/check.sh',
   'cat scripts/check.sh > /tmp/x',
   'cp README.md .',
+  "sed -i '' s/a/b/ README.md",
   'echo done 2>&1',
 ];
 for (const command of ALLOWED) {

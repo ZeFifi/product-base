@@ -7,6 +7,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# No keyboard: in a terminal, React Doctor ends with a menu, which the pre-push hook hides and
+# waits on forever.
+exec < /dev/null
+
 export BASE_REF="${BASE_REF:-origin/main}"
 
 # --- Dependencies: install only when missing ---------------------------------

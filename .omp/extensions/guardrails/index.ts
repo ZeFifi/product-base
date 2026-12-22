@@ -239,7 +239,8 @@ class Guard {
 
   #shellWrite({ args, program, redirects }: Command): ToolCallResult | undefined {
     const targets = redirects.filter(({ write }) => write).map(({ target }) => target);
-    const names = args.filter((arg) => !arg.startsWith('-'));
+    // An empty argument (`sed -i ''` on macOS) names no file.
+    const names = args.filter((arg) => arg !== '' && !arg.startsWith('-'));
     if (COPIES.has(program)) {
       const destination = names.at(-1) ?? '';
       const sources = names.slice(0, -1);
