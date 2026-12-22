@@ -26,6 +26,16 @@ pnpm dev        # web on http://localhost:3000, API on http://localhost:8787
 pnpm check      # every check that must pass before a pull request
 ```
 
+Everything works without a real key: e-mails are written to the log. When you need one, never write
+it in `.env`. Store it in the macOS Keychain, and `pnpm dev` gives it to the API only:
+
+```sh
+pnpm exec varlock keychain set RESEND_API_KEY --project product-base --write-to .env.local
+pnpm exec varlock load     # checks every variable, hides the secret ones
+```
+
+`.env.schema` describes each variable. See [ADR 0008](docs/decisions/0008-varlock.md).
+
 If `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`, a new dependency wants to run an install
 script. Only packages listed under `allowBuilds` in `pnpm-workspace.yaml` may. Review the package,
 then run `pnpm approve-builds`.

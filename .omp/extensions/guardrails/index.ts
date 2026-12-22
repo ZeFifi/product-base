@@ -76,7 +76,11 @@ class Guard {
       .find((path) => isEnvFile(path, readable) || isEnvFile(canonical(path, this.#cwd), readable));
     return found === undefined
       ? undefined
-      : deny('env-files', `${found} may hold secrets; only .env.example is readable.`, 'Secrets');
+      : deny(
+          'env-files',
+          `${found} may hold secrets; only ${readable.join(' and ')} can be read.`,
+          'Secrets',
+        );
   }
 
   #search(toolName: string, input: ToolInput): ToolCallResult | undefined {

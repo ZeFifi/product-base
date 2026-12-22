@@ -80,8 +80,9 @@ before the code exists, and you cannot edit them: make them pass.
 ## Secrets
 
 Never print a secret in an answer, a log, a test snapshot or a commit message, even a test one
-that looks harmless: logs and commits are public. You cannot read `.env` files; ask for the name
-of a variable, never its value.
+that looks harmless: logs and commits are public. You cannot read `.env` or `.env.local`, nor run
+the Varlock commands that print a value: `.env.schema` names and describes every variable, which is
+all you need to use one.
 
 ## Pull requests
 

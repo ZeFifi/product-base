@@ -14,6 +14,11 @@ allowBuilds:
   lefthook: true
   esbuild: false
 
+# Varlock ships instructions for coding agents. Nobody reviewed them here, so pnpm doesn't link them.
+permissions:
+  varlock:
+    skills: false
+
 # drizzle-kit still loads its config through @esbuild-kit, which pins an esbuild
 # version with a known advisory (GHSA-67mh-4wv8-2f99). Remove once drizzle-kit drops it.
 overrides:
