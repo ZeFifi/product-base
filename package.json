@@ -41,7 +41,8 @@
     "oxlint-tsgolint": "^7.1.0",
     "react-doctor": "^0.9.23",
     "turbo": "^2.11.0",
-    "typescript": "^7.1.0"
+    "typescript": "^7.1.0",
+    "varlock": "^1.26.0"
   },
   "engines": {
     "node": ">=24.11.0 <25"

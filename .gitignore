@@ -1,9 +1,10 @@
 node_modules/
 
-# Environment: only the example is committed
+# Environment: only the example and the schema are committed, neither holds a secret
 .env
 .env.*
 !.env.example
+!.env.schema
 
 # Local CodeGraph index
 .codegraph/

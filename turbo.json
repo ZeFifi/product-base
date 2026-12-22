@@ -11,7 +11,8 @@
     },
     "test": {
       "dependsOn": ["build"],
-      "env": ["DATABASE_URL"]
+      "env": ["DATABASE_URL"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env.example", "$TURBO_ROOT$/.env.schema"]
     },
     "dev": {
       "cache": false,

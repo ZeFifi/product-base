@@ -11,6 +11,7 @@ One short file per decision (ADR), from [`0000-template.md`](0000-template.md).
 | [0005](0005-guardrails-in-three-layers.md)           | Guardrails for the coding agent, in three layers          |
 | [0006](0006-public-repo-without-open-license.md)     | Public during development, without an open-source licence |
 | [0007](0007-omp-guardrails.md)                       | Guardrails for OMP, enforced by code                      |
+| [0008](0008-varlock.md)                              | Secrets in the macOS Keychain, through Varlock            |
 
 ## Stack
 

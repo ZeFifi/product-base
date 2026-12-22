@@ -16,19 +16,19 @@ Two extensions live in the repo, so every product started from it gets them. A t
 the owner's home folder, because it protects the owner and not one project. It is versioned in
 `.omp/global/` and installed by hand. The repo works without it.
 
-| Guardrail                                                        | Where                                            | Why                                                                |
-| ---------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `.env` files cannot be read, `.env.example` can                  | `guardrails`                                     | A key read once ends up in a transcript, a log or a commit         |
-| Git commands that discard work, forced pushes                    | `guardrails`                                     | Uncommitted work and remote history cannot be recovered            |
-| Skipping the Git hooks (`--no-verify`, `LEFTHOOK=0`…)            | `guardrails`                                     | The hooks are the last check before a public push                  |
-| Merging, changing repo settings                                  | `guardrails`; branch protection is the real lock | OMP acts with the owner's GitHub account                           |
-| Publishing, dropping volumes, `drizzle-kit push`                 | `guardrails`                                     | None of these can be undone                                        |
-| Files that decide what passes, migrations already on `main`      | `guardrails`                                     | An agent must not turn a build green by weakening its checks       |
-| Files that make an agent load code or MCP servers (`.mcp.json`…) | `guardrails`                                     | Written by the agent, they would run at the next start             |
-| Installing an OMP plugin, changing OMP's settings                | `guardrails`                                     | A plugin runs with the owner's rights, so the owner reads it first |
-| Tools that are not listed in `guardrails.json`                   | `guardrails`                                     | A new OMP version or MCP server must not open an unwatched path    |
-| `scripts/check.sh` runs when the agent wants to stop             | `check-gate`                                     | "Done" has to mean that the checks pass                            |
-| Credentials of the home folder                                   | `home-secrets` (global)                          | They open every account, whatever the project                      |
+| Guardrail                                                            | Where                                            | Why                                                                |
+| -------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `.env` files cannot be read, except `.env.example` and `.env.schema` | `guardrails`                                     | A key read once ends up in a transcript, a log or a commit         |
+| Git commands that discard work, forced pushes                        | `guardrails`                                     | Uncommitted work and remote history cannot be recovered            |
+| Skipping the Git hooks (`--no-verify`, `LEFTHOOK=0`…)                | `guardrails`                                     | The hooks are the last check before a public push                  |
+| Merging, changing repo settings                                      | `guardrails`; branch protection is the real lock | OMP acts with the owner's GitHub account                           |
+| Publishing, dropping volumes, `drizzle-kit push`                     | `guardrails`                                     | None of these can be undone                                        |
+| Files that decide what passes, migrations already on `main`          | `guardrails`                                     | An agent must not turn a build green by weakening its checks       |
+| Files that make an agent load code or MCP servers (`.mcp.json`…)     | `guardrails`                                     | Written by the agent, they would run at the next start             |
+| Installing an OMP plugin, changing OMP's settings                    | `guardrails`                                     | A plugin runs with the owner's rights, so the owner reads it first |
+| Tools that are not listed in `guardrails.json`                       | `guardrails`                                     | A new OMP version or MCP server must not open an unwatched path    |
+| `scripts/check.sh` runs when the agent wants to stop                 | `check-gate`                                     | "Done" has to mean that the checks pass                            |
+| Credentials of the home folder                                       | `home-secrets` (global)                          | They open every account, whatever the project                      |
 
 The lists are in `.omp/extensions/guardrails/guardrails.json`. Run `node --test .omp/tests/*.test.ts`
 after changing them.
@@ -60,7 +60,8 @@ server. What limits that risk:
 - pnpm waits three days before installing a new version and runs no install script except Lefthook's
   (`pnpm-workspace.yaml`);
 - `pnpm audit` and OSV-Scanner look for known vulnerabilities in CI;
-- everything runs locally with test values, so this repo's `.env` opens nothing.
+- everything runs locally with test values, so this repo's `.env` opens nothing. Real keys go in the
+  macOS Keychain ([ADR 0008](0008-varlock.md)).
 
 ### Installing the global part
 
