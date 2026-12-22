@@ -1,7 +1,7 @@
 // Run with `node --test .omp/tests/*.test.ts`. Checks the decisions of the guardrails on this repo,
 // without OMP: what must be refused, and what must keep working. No command here is executed.
 import assert from 'node:assert/strict';
-import { mkdtempSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -166,8 +166,11 @@ for (const command of ALLOWED) {
 }
 
 void test('refuses to read .env however the path is written', () => {
-  const link = join(mkdtempSync(join(tmpdir(), 'guardrails-')), 'innocent.txt');
-  symlinkSync(join(root, '.env'), link);
+  // Its own empty file: a fresh clone has no .env for the link to lead to.
+  const folder = mkdtempSync(join(tmpdir(), 'guardrails-'));
+  const link = join(folder, 'innocent.txt');
+  writeFileSync(join(folder, '.env'), '');
+  symlinkSync(join(folder, '.env'), link);
   const spellings = ['.env', './.ENV', '.env:1-5', 'apps/../.env:raw', '@.env', '.env.local', link];
   spellings.push(`file://${root}.env`, '%2Eenv', 'backup.zip:.env');
   for (const path of spellings) assert.equal(refusal('read', { path }), 'env-files', path);
