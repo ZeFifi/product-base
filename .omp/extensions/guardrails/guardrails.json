@@ -1,5 +1,5 @@
 {
-  "readableEnvFiles": [".env.example"],
+  "readableEnvFiles": [".env.example", ".env.schema"],
   "protectedPaths": [
     "tests/acceptance/**",
     "scripts/check.sh",
@@ -65,6 +65,18 @@
     "mcpServers": ["codegraph"]
   },
   "commands": [
+    {
+      "rule": "reveal-secret",
+      "program": "varlock",
+      "pattern": "^((reveal|printenv)\\b|load\\b(?!.*\\s--agent\\b).*\\s(-f|--format)|run\\b.*\\s--no-redact-stdout\\b)",
+      "section": "Secrets"
+    },
+    {
+      "rule": "reveal-secret",
+      "program": "security",
+      "pattern": "^(find-(generic|internet)-password|dump-keychain|export)\\b",
+      "section": "Secrets"
+    },
     {
       "rule": "omp-setup",
       "program": "omp",

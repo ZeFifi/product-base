@@ -73,6 +73,15 @@ const REFUSED: Record<string, string[]> = {
     'git stash clear',
     'git $X --hard',
   ],
+  'reveal-secret': [
+    'varlock reveal RESEND_API_KEY',
+    'pnpm exec varlock printenv RESEND_API_KEY',
+    'npx varlock load --format json',
+    'varlock load -f env',
+    "sh -c 'echo $(varlock printenv RESEND_API_KEY)'",
+    'varlock run --no-redact-stdout -- node x.js',
+    'security find-generic-password -s varlock -w',
+  ],
   'omp-setup': ['omp install some-plugin', 'omp plugin install x', 'omp config set a b'],
   'skipped-hooks': [
     'git commit --no-verify -m x',
@@ -160,6 +169,11 @@ const ALLOWED = [
   'cat scripts/check.sh > /tmp/x',
   'cp README.md .',
   "sed -i '' s/a/b/ README.md",
+  'cat .env.schema',
+  'pnpm exec varlock load',
+  'varlock load --agent --format json',
+  'varlock load --filter=@sensitive',
+  'varlock run -- turbo run dev',
   'echo done 2>&1',
 ];
 for (const command of ALLOWED) {
@@ -176,6 +190,9 @@ void test('refuses to read .env however the path is written', () => {
   spellings.push(`file://${root}.env`, '%2Eenv', 'backup.zip:.env');
   for (const path of spellings) assert.equal(refusal('read', { path }), 'env-files', path);
   assert.equal(refusal('read', { path: '.env.example' }), null);
+  assert.equal(refusal('read', { path: '.env.schema' }), null);
+  assert.equal(refusal('write', { path: '.env.schema', content: '' }), null);
+  assert.equal(refusal('read', { path: '.env.schema.local' }), 'env-files');
   assert.equal(refusal('read', { path: '.env.example:1-3' }), null);
   assert.equal(refusal('read', { path: '.env.example:.env' }), 'env-files');
   assert.equal(refusal('grep', { pattern: 'KEY', path: '.env' }), 'env-files');
