@@ -66,6 +66,7 @@ run "format (oxfmt)" pnpm exec oxfmt --check
 run "lint (oxlint, type-aware)" pnpm exec oxlint --type-aware --type-check
 run "typecheck (tsc per package)" pnpm exec turbo run typecheck --output-logs=errors-only
 run "forbidden patterns" node scripts/check-forbidden.mjs
+run "omp guardrails" node --test --test-reporter=dot .omp/tests/guardrails.test.ts
 run "unused code (knip)" pnpm exec knip
 run "architecture (dependency-cruiser)" pnpm exec depcruise apps packages tests --config .dependency-cruiser.cjs --output-type err-long
 run "react doctor" pnpm exec react-doctor --project web --blocking error --no-score --no-supply-chain --no-dead-code

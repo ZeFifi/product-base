@@ -13,6 +13,10 @@ pre-commit:
       run: pnpm exec oxlint --type-aware --type-check {staged_files}
     - name: forbidden
       run: node scripts/check-forbidden.mjs --staged
+    # Before the commit, not only in CI: on a public repo, a pushed key is already leaked.
+    # Needs gitleaks on this machine: `brew install gitleaks`.
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
 
 commit-msg:
   jobs:
