@@ -30,38 +30,5 @@
     "~/Library/Application Support/glab-cli",
     "~/Library/Keychains"
   ],
-  "ownerOnlyPaths": ["~/.omp/agent/extensions", "~/.omp/agent/config.yml"],
-  "sandbox": {
-    "disabledIn": [],
-    "allowedDomains": [
-      "registry.npmjs.org",
-      "github.com",
-      "*.github.com",
-      "*.githubusercontent.com"
-    ],
-    "allowWrite": ["/tmp"],
-    "allowLocalPorts": [5432],
-    "passEnv": [
-      "PATH",
-      "HOME",
-      "USER",
-      "LOGNAME",
-      "SHELL",
-      "TZ",
-      "LANG",
-      "LC_ALL",
-      "LC_CTYPE",
-      "TERM",
-      "NO_COLOR",
-      "CI",
-      "PAGER",
-      "GIT_PAGER",
-      "GIT_EDITOR",
-      "GIT_TERMINAL_PROMPT",
-      "EDITOR",
-      "NVM_DIR",
-      "PNPM_HOME"
-    ],
-    "projects": {}
-  }
+  "ownerOnlyPaths": ["~/.omp/agent/extensions", "~/.omp/agent/config.yml"]
 }

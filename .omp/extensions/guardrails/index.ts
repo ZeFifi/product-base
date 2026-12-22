@@ -22,13 +22,7 @@ import {
 } from './lib/protection.ts';
 import { type Command, readCommands } from './lib/shell.ts';
 import { allStrings, editTargets, searchRoots, textArgument } from './lib/targets.ts';
-import {
-  type ExtensionApi,
-  findSandbox,
-  type ToolCallEvent,
-  type ToolCallResult,
-  type ToolInput,
-} from './lib/types.ts';
+import type { ExtensionApi, ToolCallEvent, ToolCallResult, ToolInput } from './lib/types.ts';
 
 const EXTENSION_ROOT = canonical(fileURLToPath(new URL('../../..', import.meta.url)), '/');
 
@@ -70,7 +64,7 @@ class Guard {
     }
     return deny(
       'unclassified-tool',
-      `"${toolName}" runs outside the sandbox, or is not listed in guardrails.json.`,
+      `"${toolName}" is not listed in guardrails.json, so nothing checks what it does.`,
       'Checks',
     );
   }
@@ -209,7 +203,11 @@ class Guard {
     return this.#envFile([...pieces, ...quoted]) ?? this.#envGlob(pieces);
   }
 
-  #forbiddenCommand({ program, args }: Command): ToolCallResult | undefined {
+  #forbiddenCommand(command: Command): ToolCallResult | undefined {
+    const { program, args } = command;
+    if (skipsHooks(command)) {
+      return deny('skipped-hooks', 'the Git hooks must run; fix what they report.', 'Checks');
+    }
     const words = program === 'git' ? withoutGitOptions(args) : args;
     const line = words.join(' ');
     const rule = this.#config.commands.find(
@@ -278,19 +276,21 @@ function withoutGitOptions(args: string[]): string[] {
   return args.slice(index);
 }
 
+/** `--no-verify`, `commit -n`, `LEFTHOOK=0` or another hooks folder. */
+function skipsHooks({ program, args, words }: Command): boolean {
+  if (words.some((word) => /^LEFTHOOK(_EXCLUDE)?=/.test(word))) return true;
+  if (program !== 'git') return false;
+  const [subcommand, ...rest] = withoutGitOptions(args);
+  return (
+    args.some((arg) => arg === '--no-verify' || /^core\.hookspath=/i.test(arg)) ||
+    (subcommand === 'commit' && rest.some((arg) => /^-[aeqsv]*n/.test(arg))) ||
+    (subcommand === 'config' &&
+      !rest.some((arg) => /^(--get|get)$/.test(arg)) &&
+      rest.some((arg) => /^core\.hookspath$/i.test(arg)))
+  );
+}
+
 export default function guardrails(pi: ExtensionApi): void {
   pi.setLabel('Guardrails');
-  pi.on('tool_call', (event, ctx) => {
-    const guard = new Guard(ctx.cwd);
-    const result = guard.check(event);
-    if (result?.block || event.toolName !== 'bash') return result;
-    if (readConfig(EXTENSION_ROOT)?.requireSandbox && !findSandbox()?.covers(ctx.cwd)) {
-      return deny(
-        'sandbox-required',
-        'the shell only runs inside the sandbox, which is not active. The owner installs it with the commands in docs/decisions/0007-omp-guardrails.md.',
-        'Checks',
-      );
-    }
-    return undefined;
-  });
+  pi.on('tool_call', (event, ctx) => new Guard(ctx.cwd).check(event));
 }

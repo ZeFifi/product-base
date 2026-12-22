@@ -1,6 +1,6 @@
 // Reads the obvious structure of a shell command: enough to find `git reset --hard` in a chain, a
-// substitution or `sh -c '…'`. A variable or a script file can still hide a command: only the
-// sandbox sees those, and only for files and network.
+// substitution or `sh -c '…'`. A variable or a script file can still hide a command: the Git hooks,
+// the CI and branch protection are what catches the result.
 
 interface SimpleCommand {
   words: string[];
@@ -153,8 +153,6 @@ function resolveCommands(command: SimpleCommand): Command[] {
     if (flag !== -1) found.push(...readCommands(args[flag + 1] ?? ''));
   } else if (program === 'eval') {
     found.push(...readCommands(args.join(' ')));
-  } else if (/\/omp-sandbox-[^/]+\/run$/.test(words[0] ?? '')) {
-    found.push(...readCommands(args[1] ?? ''));
   } else if (WRAPPERS.has(program)) {
     args.forEach((arg, index) => {
       if (arg.startsWith('-') || ASSIGNMENT.test(arg)) return;
@@ -166,5 +164,3 @@ function resolveCommands(command: SimpleCommand): Command[] {
 
 /** Every command a shell line runs, as far as its text shows. */
 export const readCommands = (text: string): Command[] => parse(text).flatMap(resolveCommands);
-
-export const quote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;

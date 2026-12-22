@@ -2,16 +2,9 @@
   "name": "personal-guardrails",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@anthropic-ai/sandbox-runtime": "0.0.84"
-  },
-  "overrides": {
-    "zod": "4.6.6"
-  },
   "omp": {
     "extensions": [
-      "./home-secrets.ts",
-      "./sandbox.ts"
+      "./home-secrets.ts"
     ]
   }
 }

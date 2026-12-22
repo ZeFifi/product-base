@@ -1,5 +1,5 @@
-# These tools run code or start programs outside the sandbox, so the shell is the only way to run
-# code in this repo. Why, tool by tool: docs/decisions/0007-omp-guardrails.md.
+# These tools run code, write files or reach accounts in ways the guardrails cannot read, so the shell
+# is the only way to run code in this repo. Why: docs/decisions/0007-omp-guardrails.md.
 eval:
   py: false
   js: false

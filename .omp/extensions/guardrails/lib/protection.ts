@@ -4,10 +4,9 @@ import { basename, join } from 'node:path';
 import { git, globToRegExp, relativeTo } from './paths.ts';
 
 export interface GuardrailsConfig {
-  requireSandbox: boolean;
   readableEnvFiles: string[];
   protectedPaths: string[];
-  /** Files OMP loads as code or MCP servers at startup, outside the sandbox. */
+  /** Files OMP loads as code, instructions or MCP servers at startup. */
   agentConfigPaths: string[];
   appendOnly: { glob: string; refs: string[] };
   tools: Record<'read' | 'search' | 'write' | 'shell' | 'neutral' | 'mcpServers', string[]>;
@@ -22,7 +21,7 @@ export function readConfig(root: string): GuardrailsConfig | null {
   return config;
 }
 
-/** `{a,b}` spelled out, since the sandbox does not read braces. */
+/** `{a,b}` spelled out, so that each file is compared by its full name. */
 function expandBraces(glob: string): string[] {
   const match = /^(.*)\{([^{}]+)\}(.*)$/.exec(glob);
   if (!match) return [glob];

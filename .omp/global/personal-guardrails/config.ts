@@ -1,24 +1,9 @@
 import { readFileSync } from 'node:fs';
 
-export interface ProjectSettings {
-  allowedDomains?: string[];
-  allowLocalPorts?: number[];
-  /** Values the project needs in the sandbox, where its .env cannot be read. Test values only. */
-  env?: Record<string, string>;
-}
-
 export interface PersonalConfig {
   secretPaths: string[];
   /** Readable, but only the owner changes them. */
   ownerOnlyPaths: string[];
-  sandbox: {
-    disabledIn: string[];
-    allowedDomains: string[];
-    allowWrite: string[];
-    allowLocalPorts: number[];
-    passEnv: string[];
-    projects: Record<string, ProjectSettings>;
-  };
 }
 
 export function readPersonalConfig(): PersonalConfig {

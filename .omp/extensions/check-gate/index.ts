@@ -1,9 +1,8 @@
-// Runs scripts/check.sh when the agent wants to stop, and sends it back to work while it fails. The
-// script executes dependencies, so it only runs inside the sandbox. OMP_CHECK_GATE=off turns the
-// gate off for a session.
+// Runs scripts/check.sh when the agent wants to stop, and sends it back to work while it fails.
+// OMP_CHECK_GATE=off turns the gate off for a session.
 import { spawn } from 'node:child_process';
 
-import { type ExtensionApi, type ExtensionContext, findSandbox } from '../guardrails/lib/types.ts';
+import type { ExtensionApi, ExtensionContext } from '../guardrails/lib/types.ts';
 
 const MAX_FAILURES = 3;
 /** OMP stops waiting for a `session_stop` handler after 30 seconds, and lets the agent stop. */
@@ -18,9 +17,9 @@ interface CheckRun {
   cancel(): void;
 }
 
-function runChecks(command: string, cwd: string): CheckRun {
+function runChecks(cwd: string): CheckRun {
   // Its own process group, so that cancelling also stops the tools the script started.
-  const child = spawn('/bin/bash', ['-c', command], {
+  const child = spawn('bash', ['scripts/check.sh'], {
     cwd,
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -47,17 +46,6 @@ function runChecks(command: string, cwd: string): CheckRun {
     });
   });
   return { result, cancel };
-}
-
-/** The command that runs the checks in the sandbox, or null when the sandbox is off or broken. */
-async function sandboxedCheck(cwd: string): Promise<string | null> {
-  const sandbox = findSandbox();
-  if (!sandbox?.covers(cwd)) return null;
-  try {
-    return await sandbox.wrap('bash scripts/check.sh', cwd);
-  } catch {
-    return null;
-  }
 }
 
 /** The last 80 lines, 8,000 characters at most, without colour codes. */
@@ -96,16 +84,7 @@ export default function checkGate(pi: ExtensionApi): void {
 
   pi.on('session_stop', async (_event, ctx) => {
     if (process.env['OMP_CHECK_GATE'] === 'off') return undefined;
-    if (!running) {
-      const command = await sandboxedCheck(ctx.cwd);
-      if (command === null) {
-        const message = 'Check gate: the sandbox is not active, so scripts/check.sh was not run.';
-        ctx.ui.notify(message, 'warning');
-        tellUser(message);
-        return undefined;
-      }
-      running = runChecks(command, ctx.cwd);
-    }
+    running ??= runChecks(ctx.cwd);
     const run = running;
     const budget = new Promise<null>((done) => {
       setTimeout(() => done(null), HANDLER_BUDGET_MS).unref();

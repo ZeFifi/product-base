@@ -1,5 +1,5 @@
-// Keeps every OMP tool away from the credentials of the home folder, in every project. The sandbox
-// covers what a shell command opens by itself; this covers the tools that run inside OMP.
+// Keeps every OMP tool away from the credentials of the home folder, in every project. It reads the
+// paths a call names: a script that opens such a file by itself is not seen.
 import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,7 +15,8 @@ const secrets = config.secretPaths.map((path) => canonical(path, '/'));
 const ownerOnly = config.ownerOnlyPaths.map((path) => canonical(path, '/'));
 
 const SEARCH_TOOLS = new Set(['grep', 'ast_grep', 'find']);
-const WRITE_TOOLS = new Set(['write', 'edit', 'ast_edit']);
+/** The shell counts as writing: `read` is there to look at these files. */
+const WRITE_TOOLS = new Set(['write', 'edit', 'ast_edit', 'bash']);
 
 const deny = (rule: string, what: string): ToolCallResult => ({
   block: true,

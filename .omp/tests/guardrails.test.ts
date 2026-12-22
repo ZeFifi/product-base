@@ -8,11 +8,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import guardrails from '../extensions/guardrails/index.ts';
-import {
-  publishSandbox,
-  type ToolCallEvent,
-  type ToolCallResult,
-  type ToolInput,
+import type {
+  ToolCallEvent,
+  ToolCallResult,
+  ToolInput,
 } from '../extensions/guardrails/lib/types.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -26,7 +25,6 @@ const api = {
   },
 };
 Reflect.apply(guardrails, undefined, [api]);
-publishSandbox({ covers: () => true, wrap: (command) => Promise.resolve(command) });
 
 const call = (toolName: string, input: ToolInput): ToolCallResult | undefined =>
   handler?.({ toolName, toolCallId: 'test', input }, { cwd: root });
@@ -74,6 +72,18 @@ const REFUSED: Record<string, string[]> = {
     'git stash drop',
     'git stash clear',
     'git $X --hard',
+  ],
+  'omp-setup': ['omp install some-plugin', 'omp plugin install x', 'omp config set a b'],
+  'skipped-hooks': [
+    'git commit --no-verify -m x',
+    'git commit -n -m x',
+    'git commit -anm x',
+    'git push --no-verify',
+    'LEFTHOOK=0 git commit -m x',
+    'env LEFTHOOK=0 git push',
+    'export LEFTHOOK=0',
+    'git -c core.hooksPath=/dev/null commit -m x',
+    'git config core.hooksPath /dev/null',
   ],
   'forced-push': [
     'git push --force',
@@ -134,6 +144,11 @@ const ALLOWED = [
   'git reset HEAD README.md',
   'git stash',
   'git commit -m "docs: explain git reset --hard and .env files"',
+  'git commit -m "docs: never use --no-verify"',
+  'git commit --amend --no-edit',
+  'git config --get core.hooksPath',
+  'omp plugin list',
+  'git push -n origin feat/x',
   'cat > /tmp/note.md <<EOF\ngit reset --hard\nEOF',
   'gh pr view 1',
   'gh api repos/o/r/pulls/1',

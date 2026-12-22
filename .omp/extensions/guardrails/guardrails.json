@@ -1,5 +1,4 @@
 {
-  "requireSandbox": true,
   "readableEnvFiles": [".env.example"],
   "protectedPaths": [
     "tests/acceptance/**",
@@ -66,6 +65,12 @@
     "mcpServers": ["codegraph"]
   },
   "commands": [
+    {
+      "rule": "omp-setup",
+      "program": "omp",
+      "pattern": "^(install|plugin\\s+(install|link|upgrade|enable|marketplace)|config\\s+set)\\b",
+      "section": "Checks"
+    },
     {
       "rule": "destructive-git",
       "program": "git",
