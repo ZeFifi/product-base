@@ -60,7 +60,7 @@ hook), and as the required `check` job in CI. `git commit --no-verify` skips the
 (instruction, tool, repository) are described in
 [ADR 0005](docs/decisions/0005-guardrails-in-three-layers.md). Reviews follow `REVIEW.md`.
 
-The repo is equipped for OMP: guardrails, a check gate and a sandbox, described in
+The repo is equipped for OMP: guardrails and a check gate, described in
 [ADR 0007](docs/decisions/0007-omp-guardrails.md).
 
 ## Security
