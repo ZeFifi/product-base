@@ -1,0 +1,147 @@
+{
+  "readableEnvFiles": [".env.example"],
+  "protectedPaths": [
+    "tests/acceptance/**",
+    "scripts/check.sh",
+    "scripts/check-forbidden.mjs",
+    ".github/**",
+    "AGENTS.md",
+    "REVIEW.md",
+    "tsconfig.base.json",
+    ".oxlintrc.json",
+    ".oxfmtrc.json",
+    ".dependency-cruiser.cjs",
+    "knip.json",
+    "lefthook.yml",
+    "pnpm-workspace.yaml",
+    ".omp/**"
+  ],
+  "agentConfigPaths": [
+    "CLAUDE.md",
+    ".claude/**",
+    ".agent/**",
+    ".agents/**",
+    ".codex/**",
+    ".opencode/**",
+    ".envrc",
+    ".mcp.json",
+    "mcp.json",
+    "lsp.{json,yml,yaml}",
+    ".lsp.{json,yml,yaml}",
+    "dap.{json,yml,yaml}",
+    ".dap.{json,yml,yaml}"
+  ],
+  "appendOnly": { "glob": "apps/api/drizzle/*.sql", "refs": ["main", "origin/main"] },
+  "tools": {
+    "read": ["read"],
+    "search": ["grep", "glob", "ast_grep", "find"],
+    "write": ["write", "edit", "ast_edit"],
+    "shell": ["bash"],
+    "neutral": [
+      "ask",
+      "checkpoint",
+      "context_notes",
+      "goal",
+      "learn",
+      "manage_skill",
+      "memory_edit",
+      "new_context",
+      "propose",
+      "recall",
+      "reflect",
+      "reject",
+      "report_issue",
+      "resolve",
+      "retain",
+      "rewind",
+      "task",
+      "think",
+      "todo",
+      "video_read",
+      "wait",
+      "web_search",
+      "yield"
+    ],
+    "mcpServers": ["codegraph"]
+  },
+  "commands": [
+    {
+      "rule": "omp-setup",
+      "program": "omp",
+      "pattern": "^(install|plugin\\s+(install|link|upgrade|enable|marketplace)|config\\s+set)\\b",
+      "section": "Checks"
+    },
+    {
+      "rule": "destructive-git",
+      "program": "git",
+      "pattern": "^reset\\b.*\\s--hard\\b",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "destructive-git",
+      "program": "git",
+      "pattern": "^(checkout|switch)\\b.*\\s(--|\\.|-f|--force|--discard-changes)(\\s|$)",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "destructive-git",
+      "program": "git",
+      "pattern": "^(restore|clean|checkout-index)\\b",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "destructive-git",
+      "program": "git",
+      "pattern": "^stash\\s+(drop|clear)\\b",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "forced-push",
+      "program": "git",
+      "pattern": "^push\\b.*\\s(--force\\S*|--mirror|-[a-z]*f[a-z]*|\\+\\S+)(\\s|$)",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "merge-or-repo-settings",
+      "program": "gh",
+      "pattern": "^(pr\\s+merge|repo\\s+(edit|delete|archive|rename))\\b",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "merge-or-repo-settings",
+      "program": "gh",
+      "pattern": "^api\\b(?=.*(\\s-X\\s?(?!GET\\b)\\w|--method[ =](?!GET\\b)\\w|\\s-[fF]\\b|\\s-[fF]\\S|--(raw-)?field\\b|--input\\b))(?=.*(/merges?\\b|/protection\\b|/rulesets\\b|/actions/|/hooks\\b|/keys\\b|/collaborators\\b|\\brepos/[^/\\s]+/[^/\\s]+/?(\\s|$)|\\bgraphql\\b.*(merge|protection|ruleset|updateRepository)))",
+      "section": "Pull requests"
+    },
+    {
+      "rule": "publish-or-destroy-data",
+      "program": "(npm|pnpm|yarn|bun)",
+      "pattern": "^(-\\S+\\s+(?!(run|exec)\\b)(\\S+\\s+)?)*(npm\\s+)?(un)?publish\\b",
+      "section": "What the code doesn't show"
+    },
+    {
+      "rule": "publish-or-destroy-data",
+      "program": "drizzle-kit",
+      "pattern": "^push\\b",
+      "section": "Protected patterns"
+    },
+    {
+      "rule": "publish-or-destroy-data",
+      "program": "(docker|docker-compose)",
+      "pattern": "^(compose\\b.*\\s)?down\\b.*\\s(-v|--volumes)\\b",
+      "section": "What the code doesn't show"
+    },
+    {
+      "rule": "publish-or-destroy-data",
+      "program": "(npm|pnpm|yarn|bun)",
+      "pattern": "\\bdb:down\\b.*\\s(-v|--volumes)\\b",
+      "section": "What the code doesn't show"
+    },
+    {
+      "rule": "publish-or-destroy-data",
+      "program": "docker",
+      "pattern": "^(volume\\s+(rm|remove|prune)|system\\s+prune)\\b",
+      "section": "What the code doesn't show"
+    }
+  ]
+}

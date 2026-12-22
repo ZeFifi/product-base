@@ -1,0 +1,10 @@
+{
+  "name": "personal-guardrails",
+  "private": true,
+  "type": "module",
+  "omp": {
+    "extensions": [
+      "./home-secrets.ts"
+    ]
+  }
+}

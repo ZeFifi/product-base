@@ -1,6 +1,7 @@
 # Files that decide what gets merged.
 /.github/                  @ZeFifi
 /.claude/                  @ZeFifi
+/.omp/                     @ZeFifi
 /AGENTS.md                 @ZeFifi
 /CLAUDE.md                 @ZeFifi
 /REVIEW.md                 @ZeFifi

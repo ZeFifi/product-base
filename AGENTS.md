@@ -9,7 +9,12 @@ refuse the change.
 Run `bash scripts/check.sh` before saying a task is done, and paste its output in your answer. It
 runs the build, format, lint, types, forbidden patterns, Knip, dependency-cruiser, React Doctor and
 Vitest, and lists every check that failed. A task with a failing check is not done, even if the
-failure looks unrelated: say so instead of working around it.
+failure looks unrelated: say so instead of working around it. OMP runs the script again when you
+stop, and sends you back to work while it fails.
+
+You cannot edit the files that define the checks, nor skip the Git hooks, because passing checks
+prove nothing when their author can weaken them. Installing an OMP plugin is blocked too: it runs
+with the owner's rights, so the owner reads it first.
 
 Playwright, Lighthouse, size-limit, gitleaks, OSV-Scanner and `pnpm audit` run in CI only, because
 they are too slow for every turn. When you change a user journey, also run `pnpm build` then
@@ -24,6 +29,7 @@ itself when nothing answers on `DATABASE_URL`.
   production credentials anywhere, and no command you run can reach production.
 - The repository is public. Use test values only, in code, fixtures, docs and commit messages:
   anything committed stays readable in every clone, even after the repo goes private.
+- Publishing a package and deleting Docker volumes are blocked, because neither can be undone.
 - The interface text is in English.
 - Marketing routes (landing, "alternative to" pages) keep server rendering, because search engines
   and link previews need the HTML. Routes of the app behind a login can set `ssr: false`.
@@ -50,7 +56,8 @@ These patterns protect customers' data and money. Each one is checked by a tool,
 - **Plan limits are enforced in the API.** A limit checked only in the interface can be bypassed
   with a direct request. Each limit has a test with a free account going past it.
 - **Migrations are append-only once on `main`.** A migration that already ran somewhere will not
-  run again, so editing it silently splits the schemas. Write a new migration instead. Checked by
+  run again, so editing it silently splits the schemas. Write a new migration instead.
+  `drizzle-kit push` is blocked because it changes the database without one. Checked by
   `check-forbidden.mjs` (migration-changed).
 - **TypeScript and lint are never relaxed to make a build pass.** The strict options and the lint
   rules catch the bugs agents write most often (forgotten `await`, unchecked indexes). Fix the
@@ -79,6 +86,8 @@ of a variable, never its value.
 ## Pull requests
 
 Work on a branch and never merge: the owner merges after review and after the `check` job passes.
+Git commands that discard changes and forced pushes are blocked, because lost work cannot be
+recovered: commit or stash what is in your way.
 Describe in the pull request the tests you ran with their output, the decisions you made, the
 risk, and how to roll the change back. When you make a decision that outlives the task (a library,
 a pattern, a trade-off), add a short record in `docs/decisions/` from `0000-template.md`, so the

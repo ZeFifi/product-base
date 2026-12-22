@@ -1,0 +1,26 @@
+# omp-kit's end-of-turn hook runs `kit check`, which does not know this repo. The check gate in
+# .omp/extensions/ runs scripts/check.sh instead.
+disabledExtensions:
+  - extension-module:quality
+
+# These tools run code, write files or reach accounts in ways the guardrails cannot read, so the shell
+# is the only way to run code in this repo. Why: docs/decisions/0007-omp-guardrails.md.
+eval:
+  py: false
+  js: false
+lsp:
+  enabled: false
+debug:
+  enabled: false
+browser:
+  enabled: false
+computer:
+  enabled: false
+github:
+  enabled: false
+gitlab:
+  enabled: false
+security:
+  enabled: false
+generate_image:
+  enabled: false
